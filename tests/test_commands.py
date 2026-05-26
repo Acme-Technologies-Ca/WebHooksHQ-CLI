@@ -1,7 +1,7 @@
 """
 CLI command tests using Typer's CliRunner and unittest.mock.
 
-All tests patch HookPullClient methods so no live server is needed.
+All tests patch WebHooksHQClient methods so no live server is needed.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ runner = CliRunner()
 
 class TestLogin:
     def test_login_success(self, tmp_path):
-        with patch("webhookshq.commands.auth.HookPullClient") as MockClient, \
+        with patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient, \
              patch("webhookshq.commands.auth.config") as mock_cfg, \
              patch("webhookshq.commands.auth.Prompt") as MockPrompt:
 
@@ -41,7 +41,7 @@ class TestLogin:
         mock_cfg.set_value.assert_any_call("api_key", "hk_live_testkey")
 
     def test_login_failure_bad_otp(self, tmp_path):
-        with patch("webhookshq.commands.auth.HookPullClient") as MockClient, \
+        with patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient, \
              patch("webhookshq.commands.auth.config") as mock_cfg, \
              patch("webhookshq.commands.auth.Prompt") as MockPrompt:
 
@@ -55,7 +55,7 @@ class TestLogin:
         assert result.exit_code != 0
 
     def test_login_failure_request_otp(self, tmp_path):
-        with patch("webhookshq.commands.auth.HookPullClient") as MockClient, \
+        with patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient, \
              patch("webhookshq.commands.auth.config") as mock_cfg, \
              patch("webhookshq.commands.auth.Prompt") as MockPrompt:
 
@@ -80,7 +80,7 @@ class TestLogout:
 class TestWhoami:
     def test_whoami_authenticated(self):
         with patch("webhookshq.commands.auth.config") as mock_cfg, \
-             patch("webhookshq.commands.auth.HookPullClient") as MockClient:
+             patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient:
 
             mock_cfg.is_authenticated.return_value = True
             mock_cfg.get.side_effect = lambda k: "user@example.com" if k == "email" else None
@@ -110,7 +110,7 @@ class TestWhoami:
 class TestProjects:
     def test_projects_list(self):
         with patch("webhookshq.commands.projects._require_auth"), \
-             patch("webhookshq.commands.projects.HookPullClient") as MockClient:
+             patch("webhookshq.commands.projects.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = [
@@ -130,7 +130,7 @@ class TestProjects:
 
     def test_projects_empty(self):
         with patch("webhookshq.commands.projects._require_auth"), \
-             patch("webhookshq.commands.projects.HookPullClient") as MockClient:
+             patch("webhookshq.commands.projects.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = []
@@ -161,7 +161,7 @@ class TestEvents:
 
     def test_events_list(self):
         with patch("webhookshq.commands.events._require_auth"), \
-             patch("webhookshq.commands.events.HookPullClient") as MockClient, \
+             patch("webhookshq.commands.events.WebHooksHQClient") as MockClient, \
              patch("webhookshq.commands.listen._resolve_project_id", return_value="proj-uuid"):
 
             mock_client = MockClient.return_value
@@ -174,7 +174,7 @@ class TestEvents:
 
     def test_events_no_results(self):
         with patch("webhookshq.commands.events._require_auth"), \
-             patch("webhookshq.commands.events.HookPullClient") as MockClient, \
+             patch("webhookshq.commands.events.WebHooksHQClient") as MockClient, \
              patch("webhookshq.commands.listen._resolve_project_id", return_value="proj-uuid"):
 
             mock_client = MockClient.return_value
@@ -193,7 +193,7 @@ class TestInspect:
     def test_inspect_event(self):
         event_id = "evt_" + "b" * 28
         with patch("webhookshq.commands.events._require_auth"), \
-             patch("webhookshq.commands.events.HookPullClient") as MockClient:
+             patch("webhookshq.commands.events.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = {
@@ -217,7 +217,7 @@ class TestReplay:
     def test_replay_success(self):
         event_id = "a" * 32
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.post.return_value = {
@@ -234,7 +234,7 @@ class TestReplay:
     def test_replay_failure(self):
         event_id = "b" * 32
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.post.return_value = {
@@ -255,7 +255,7 @@ class TestTimeline:
     def test_timeline_session_created(self):
         stream_id = "stream_" + "c" * 20
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.post.return_value = {
@@ -280,7 +280,7 @@ class TestStatus:
     def test_status_pending(self):
         session_id = "s" * 36
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = {
@@ -301,7 +301,7 @@ class TestStatus:
     def test_status_completed(self):
         session_id = "t" * 36
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = {
@@ -320,7 +320,7 @@ class TestStatus:
     def test_status_not_found(self):
         session_id = "u" * 36
         with patch("webhookshq.commands.replay._require_auth"), \
-             patch("webhookshq.commands.replay.HookPullClient") as MockClient:
+             patch("webhookshq.commands.replay.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.side_effect = Exception("404 Not Found")
@@ -345,7 +345,7 @@ class TestExport:
         }[fmt]
 
         with patch("webhookshq.commands.export._require_auth"), \
-             patch("webhookshq.commands.export.HookPullClient") as MockClient:
+             patch("webhookshq.commands.export.WebHooksHQClient") as MockClient:
 
             mock_client = MockClient.return_value
             mock_client.get.return_value = {"code": code}
@@ -357,7 +357,7 @@ class TestExport:
     def test_export_invalid_format(self):
         event_id = "f" * 32
         with patch("webhookshq.commands.export._require_auth"), \
-             patch("webhookshq.commands.export.HookPullClient"):
+             patch("webhookshq.commands.export.WebHooksHQClient"):
 
             result = runner.invoke(app, ["export", event_id, "--format", "invalid"])
 
