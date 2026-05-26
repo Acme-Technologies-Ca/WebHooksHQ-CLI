@@ -1,0 +1,39 @@
+[project]
+name = "webhookshq"
+version = "0.1.0"
+description = "CLI for WebHooksHQ — capture, inspect, replay, and export webhooks"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "WebHooksHQ Team"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+dependencies = [
+    "typer[all]>=0.12.0",
+    "rich>=13.7.0",
+    "httpx[http2]>=0.27.0",
+]
+
+[project.urls]
+Homepage = "https://webhookshq.com"
+Documentation = "https://webhookshq.com/docs"
+
+[project.scripts]
+webhookshq = "webhookshq.main:app"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
