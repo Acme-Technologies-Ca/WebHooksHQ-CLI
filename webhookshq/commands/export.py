@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-from typing import Literal
-
 import typer
 from rich.console import Console
 from rich.syntax import Syntax
 
-from webhookshq import config
 from webhookshq.client import WebHooksHQClient
 from webhookshq.commands.projects import _require_auth
 

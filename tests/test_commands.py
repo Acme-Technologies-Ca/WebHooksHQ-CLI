@@ -5,9 +5,7 @@ All tests patch WebHooksHQClient methods so no live server is needed.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from typer.testing import CliRunner
@@ -42,7 +40,7 @@ class TestLogin:
 
     def test_login_failure_bad_otp(self, tmp_path):
         with patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient, \
-             patch("webhookshq.commands.auth.config") as mock_cfg, \
+             patch("webhookshq.commands.auth.config"), \
              patch("webhookshq.commands.auth.Prompt") as MockPrompt:
 
             MockPrompt.ask.side_effect = ["bad@bad.com", "000000"]
@@ -56,7 +54,7 @@ class TestLogin:
 
     def test_login_failure_request_otp(self, tmp_path):
         with patch("webhookshq.commands.auth.WebHooksHQClient") as MockClient, \
-             patch("webhookshq.commands.auth.config") as mock_cfg, \
+             patch("webhookshq.commands.auth.config"), \
              patch("webhookshq.commands.auth.Prompt") as MockPrompt:
 
             MockPrompt.ask.side_effect = ["rate@limited.com"]
